@@ -1,0 +1,30 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+tfplan
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Secrets & TLS certs
+.env
+stack/.env
+stack/nginx/certs/*.key
+stack/nginx/certs/*.crt
+stack/nginx/certs/*.pem
+*.pem
+*.key
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
