@@ -1,0 +1,33 @@
+#cloud-config
+package_update: true
+
+packages:
+  - ca-certificates
+  - curl
+  - ufw
+  - fail2ban
+  - openssl
+
+runcmd:
+  # Install Docker Engine + Docker Compose plugin
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ubuntu
+  - systemctl enable --now docker
+
+  # Lock down host firewall (UFW)
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow from ${admin_ssh_cidr} to any port 22 proto tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+
+  # Disable SSH password login and enable Fail2ban
+  - sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+  - sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+  - systemctl reload ssh || systemctl restart sshd
+  - systemctl enable --now fail2ban
+
+  # Create app folder
+  - mkdir -p /opt/cloud-infra-lab
+  - chown -R ubuntu:ubuntu /opt/cloud-infra-lab
