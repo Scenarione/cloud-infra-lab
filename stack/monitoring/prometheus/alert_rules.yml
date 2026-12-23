@@ -1,0 +1,47 @@
+groups:
+  - name: cloud_infra_lab_alerts
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Scrape target {{ $labels.job }} is down"
+          description: "{{ $labels.instance }} in job {{ $labels.job }} has been unreachable for more than 1 minute."
+
+      - alert: DatabaseDisconnected
+        expr: app_db_up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Edge API lost PostgreSQL connectivity"
+          description: "app_db_up gauge has been 0 for over 30 seconds."
+
+      - alert: HighHostCPU
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High host CPU utilization (>85%)"
+          description: "Host CPU usage on {{ $labels.instance }} exceeded 85% for 3 minutes."
+
+      - alert: HighHostMemory
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High host memory utilization (>85%)"
+          description: "Available memory dropped below 15% on {{ $labels.instance }}."
+
+      - alert: HighDiskUsage
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Root filesystem usage above 85%"
+          description: "Disk usage on / exceeded 85%."
