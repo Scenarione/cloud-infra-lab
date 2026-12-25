@@ -1,0 +1,58 @@
+name: Infrastructure CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Gitleaks Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan repo for leaked secrets
+        run: docker run --rm -v "${{ github.workspace }}:/repo" zricethezav/gitleaks:latest git /repo --verbose --redact
+
+  validate-and-scan:
+    name: Terraform, Docker & Container CVE Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+
+      - name: Terraform Format & Validate
+        working-directory: terraform
+        run: |
+          terraform fmt -check
+          terraform init -backend=false
+          terraform validate
+
+      - name: Validate Docker Compose & Build API
+        working-directory: stack
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker build -t cloud-infra-lab-api:ci ./app
+
+      - name: Trivy Container CVE Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cloud-infra-lab-api:ci
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
