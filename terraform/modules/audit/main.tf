@@ -1,6 +1,7 @@
 data "aws_caller_identity" "current" {}
 
 # Hardened 90-day S3 Audit Bucket (CloudTrail + VPC Flow Logs; aligns with Thailand Computer Crime Act s.26)
+# trivy:ignore:AVD-AWS-0132 SSE-S3 (AES256) used instead of paid KMS CMK ($1/mo) to stay within AWS Free Plan limits.
 resource "aws_s3_bucket" "audit" {
   bucket        = "audit-${var.name_prefix}-${data.aws_caller_identity.current.account_id}-${var.aws_region}"
   force_destroy = var.audit_bucket_force_destroy
@@ -27,6 +28,7 @@ resource "aws_s3_bucket_versioning" "audit" {
   }
 }
 
+# trivy:ignore:AVD-AWS-0132 SSE-S3 (AES256) used instead of a paid KMS CMK ($1/mo) to stay within AWS Free Plan limits.
 resource "aws_s3_bucket_server_side_encryption_configuration" "audit" {
   bucket = aws_s3_bucket.audit.id
 
@@ -137,6 +139,7 @@ resource "aws_s3_bucket_policy" "audit" {
 }
 
 # Tamper-evident AWS CloudTrail (1st management trail is free; SHA-256 log validation enabled)
+# trivy:ignore:AVD-AWS-0015 SSE-S3 encryption + SHA-256 log validation used instead of paid KMS CMK for AWS Free Plan budget discipline.
 resource "aws_cloudtrail" "main" {
   name                          = "trail-${var.name_prefix}"
   s3_bucket_name                = aws_s3_bucket.audit.id

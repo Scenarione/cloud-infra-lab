@@ -36,6 +36,7 @@ resource "aws_vpc_security_group_ingress_rule" "edge_ssh" {
   ip_protocol       = "tcp"
 }
 
+# trivy:ignore:AVD-AWS-0104 Outbound HTTPS (443) required for Ubuntu apt security updates, Docker registries, and AWS SSM endpoints.
 resource "aws_vpc_security_group_egress_rule" "edge_https_out" {
   security_group_id = aws_security_group.edge.id
   description       = "Allow outbound HTTPS for apt, Docker registries, and AWS SSM"
@@ -45,6 +46,7 @@ resource "aws_vpc_security_group_egress_rule" "edge_https_out" {
   ip_protocol       = "tcp"
 }
 
+# trivy:ignore:AVD-AWS-0104 Outbound HTTP (80) required for Ubuntu apt package mirrors during cloud-init.
 resource "aws_vpc_security_group_egress_rule" "edge_http_out" {
   security_group_id = aws_security_group.edge.id
   description       = "Allow outbound HTTP for Ubuntu apt mirrors"
@@ -54,6 +56,7 @@ resource "aws_vpc_security_group_egress_rule" "edge_http_out" {
   ip_protocol       = "tcp"
 }
 
+# trivy:ignore:AVD-AWS-0104 Outbound DNS (UDP 53) required for package and registry resolution.
 resource "aws_vpc_security_group_egress_rule" "edge_dns_udp" {
   security_group_id = aws_security_group.edge.id
   description       = "Allow outbound DNS (UDP)"
@@ -63,6 +66,7 @@ resource "aws_vpc_security_group_egress_rule" "edge_dns_udp" {
   ip_protocol       = "udp"
 }
 
+# trivy:ignore:AVD-AWS-0104 Outbound DNS (TCP 53) required for DNSSEC and large DNS responses.
 resource "aws_vpc_security_group_egress_rule" "edge_dns_tcp" {
   security_group_id = aws_security_group.edge.id
   description       = "Allow outbound DNS (TCP)"
@@ -72,6 +76,7 @@ resource "aws_vpc_security_group_egress_rule" "edge_dns_tcp" {
   ip_protocol       = "tcp"
 }
 
+# trivy:ignore:AVD-AWS-0104 Outbound NTP (UDP 123) required for TLS/audit clock synchronization.
 resource "aws_vpc_security_group_egress_rule" "edge_ntp" {
   security_group_id = aws_security_group.edge.id
   description       = "Allow outbound NTP time sync"
